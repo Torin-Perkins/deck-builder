@@ -52,6 +52,14 @@ const frontType = (c: Card) => c.typeLine.split(' // ')[0];
 export const isLand = (c: Card) => /\bLand\b/.test(frontType(c));
 export const isBasic = (c: Card) => /^Basic\b/.test(c.typeLine);
 
+/**
+ * A modal double-faced spell with a land on the back, playable as a land from hand.
+ * Cards that only transform into a land say so in their text, and don't count.
+ */
+export const isLandMdfc = (c: Card) =>
+  !isLand(c) && /\/\/.*\bLand\b/.test(c.typeLine) && !/transform/i.test(c.text);
+export const countsAsLand = (c: Card) => isLand(c) || isLandMdfc(c);
+
 export const TYPES = [
   'Creature', 'Planeswalker', 'Battle', 'Instant', 'Sorcery', 'Artifact', 'Enchantment', 'Land',
 ] as const;

@@ -30,7 +30,7 @@ export function describeDeck(deck: Deck, request: string): string {
   return [
     `Color identity: ${deckIdentity(deck).join('') || 'colorless'}`,
     `Cards: ${s.total}/100. Average mana value of nonland cards: ${s.averageMv.toFixed(2)}.`,
-    `Lands: ${s.lands} (formula suggests ${plan.recommended}). ${colors.join('; ')}`,
+    `Lands: ${s.lands}, including ${s.mdfcs} modal double-faced spells with a land back (formula suggests ${plan.recommended}). ${colors.join('; ')}`,
     `Types: ${Object.entries(s.types).map(([t, n]) => `${t} ${n}`).join(', ')}`,
     `Roles: ${s.roles.map((r) => `${ROLE_INFO[r.role].label} ${r.count}`).join(', ')}. Interaction in total: ${s.interaction.count}.`,
     `Curve: ${s.curve.map((c) => `${c.label}: ${c.cards.length}`).join(', ')}`,

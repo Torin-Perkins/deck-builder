@@ -1,4 +1,4 @@
-import { COLORS, isBasic, isLand, primaryType, ROLES, type Card, type CardType, type Color, type Deck, type Entry, type Role } from './types';
+import { COLORS, countsAsLand, isBasic, isLand, isLandMdfc, primaryType, ROLES, type Card, type CardType, type Color, type Deck, type Entry, type Role } from './types';
 import { INTERACTION, ROLE_INFO, rolesOf } from './roles';
 
 export const deckIdentity = (deck: Deck): Color[] =>
@@ -22,7 +22,9 @@ export function pips(cost: string): Record<Color, number> {
 export interface RoleCount { role: Role; count: number; min: number; max: number; entries: Entry[] }
 export interface Stats {
   total: number;
+  /** Lands, including spells with a land on the back. */
   lands: number;
+  mdfcs: number;
   averageMv: number;
   curve: { mv: number; label: string; cards: Card[] }[];
   types: Partial<Record<CardType, number>>;
@@ -65,7 +67,8 @@ export function analyze(deck: Deck): Stats {
 
   return {
     total: totalCards(deck),
-    lands: count(all) - spellCount,
+    lands: count(all.filter((e) => countsAsLand(e.card))),
+    mdfcs: count(all.filter((e) => isLandMdfc(e.card))),
     averageMv: spellCount ? spells.reduce((n, e) => n + e.card.cmc * e.qty, 0) / spellCount : 0,
     curve,
     types,
