@@ -158,6 +158,7 @@ function Types({ stats, profile }: { stats: Stats; profile: Profile | null }) {
           <tr key={t}><th scope="row">{t}</th><td>{stats.types[t] ?? 0}</td>{compare && <td>{averages[t] !== undefined ? Math.round(averages[t]!) : ''}</td>}</tr>
         ))}</tbody>
       </table>
+      {stats.mdfcs > 0 && <p className="row-note">Listed by front side. {stats.mdfcs} more {stats.mdfcs === 1 ? 'card counts' : 'cards count'} toward your lands as MDFCs.</p>}
     </section>
   );
 }

@@ -1,4 +1,4 @@
-import { isLand, type Card, type Entry, type Role } from './types';
+import { isLand, isLandMdfc, type Card, type Entry, type Role } from './types';
 
 export const ROLE_INFO: Record<Role, { label: string; help: string; min: number; max: number; query: string }> = {
   ramp: { label: 'Ramp', help: 'Mana rocks, mana creatures, land search and Treasure', min: 10, max: 14, query: 'otag:ramp -t:land' },
@@ -21,7 +21,9 @@ const PERMANENT = '(?:creatures?|permanents?|artifacts?|enchantments?|planeswalk
 /** Rules-text heuristics. Players can correct any card, so aim for right on the common wordings. */
 export function detectRoles(card: Card): Role[] {
   if (isLand(card)) return [];
-  const text = card.text.toLowerCase().replace(/\([^)]*\)/g, '').replace(/’/g, "'");
+  const printed = card.text.toLowerCase().replace(/\([^)]*\)/g, '').replace(/’/g, "'");
+  // The land side's own mana ability doesn't make the spell ramp.
+  const text = isLandMdfc(card) ? printed.replace(/^\{t\}: add .*$/gm, '') : printed;
   // Clauses keep a match from running into an unrelated sentence.
   const clauses = text.split(/[.\n•]|, then /).map((s) => s.trim()).filter(Boolean);
   const any = (test: (clause: string) => boolean) => clauses.some(test);

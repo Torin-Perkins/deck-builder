@@ -98,6 +98,8 @@ textarea { resize: vertical; }
 .choice select { color: var(--ink); }
 .needs ul { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .needs button { min-height: 32px; padding: 3px 11px; }
+.needs [aria-pressed=true] { border-color: var(--brass); color: var(--brass); }
+.result-group + .result-group { margin-top: 24px; }
 .needs b { color: var(--brass); }
 .issues { color: var(--bad); font-size: .96rem; }
 .issues li { color: var(--ink); }

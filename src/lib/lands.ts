@@ -1,6 +1,6 @@
 import { deckIdentity, pips } from './analysis';
 import { rolesOf } from './roles';
-import { isBasic, isLand, type Card, type Color, type Deck } from './types';
+import { countsAsLand, isBasic, isLand, type Card, type Color, type Deck } from './types';
 
 export const BASICS: Record<Color | 'C', string> = {
   W: 'Plains', U: 'Island', B: 'Swamp', R: 'Mountain', G: 'Forest', C: 'Wastes',
@@ -31,12 +31,10 @@ export function planLands(deck: Deck): LandPlan {
     .reduce((s, e) => s + e.qty, 0);
   // Project a part-built deck to full size so the advice does not lurch as cards go in.
   const cheap = estimated ? 10 : Math.round(cheapNow * Math.max(1, NONLAND_SLOTS / n));
-  // A spell with a land on its back is part of a land.
-  const mdfc = spells.filter((e) => /\/\/.*\bLand\b/.test(e.card.typeLine)).reduce((s, e) => s + e.qty, 0);
-  const raw = 31.42 + 3.13 * averageMv - 0.28 * cheap - 0.5 * mdfc;
+  const raw = 31.42 + 3.13 * averageMv - 0.28 * cheap;
   return {
     recommended: Math.min(43, Math.max(30, Math.round(raw))),
-    current: deck.entries.filter((e) => isLand(e.card)).reduce((s, e) => s + e.qty, 0),
+    current: deck.entries.filter((e) => countsAsLand(e.card)).reduce((s, e) => s + e.qty, 0),
     averageMv, cheap, estimated,
   };
 }
@@ -82,7 +80,7 @@ export function colorNeeds(deck: Deck): ColorNeed[] {
     }
     const tally = (land: boolean) =>
       deck.entries
-        .filter((e) => isLand(e.card) === land && sourcesOf(e.card, identity).includes(color))
+        .filter((e) => countsAsLand(e.card) === land && sourcesOf(e.card, identity).includes(color))
         .reduce((s, e) => s + e.qty, 0);
     return { color, pips: total, lands: tally(true), other: tally(false), needed, driver };
   });
@@ -91,7 +89,7 @@ export function colorNeeds(deck: Deck): ColorNeed[] {
 /** How many of each basic to run so total lands reach `target`, topping up the shortest color each time. */
 export function splitBasics(deck: Deck, target: number): Partial<Record<Color | 'C', number>> {
   const identity = deckIdentity(deck);
-  const nonbasic = deck.entries.filter((e) => isLand(e.card) && !isBasic(e.card));
+  const nonbasic = deck.entries.filter((e) => countsAsLand(e.card) && !isBasic(e.card));
   const slots = Math.max(0, target - nonbasic.reduce((s, e) => s + e.qty, 0));
   if (!identity.length) return slots ? { C: slots } : {};
   const needs = colorNeeds(deck);

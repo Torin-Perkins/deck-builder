@@ -4,7 +4,8 @@ A Magic: The Gathering deck builder for the Commander format. It runs entirely i
 
 - **See the deck** as stacked card images, a grid or a list, grouped by type, role, mana value or color.
 - **Balance** counts ramp, card draw, removal, board wipes, counterspells and more, shows what's short, and suggests cards for each gap. It also shows the mana curve, card types against the EDHREC average, and Game Changers.
-- **Lands** recommends a land count, checks sources for each color, splits basics and suggests nonbasics by price.
+- **Add** searches by name, keyword, creature type or theme ("proliferate", "sac outlet"), and picks out keywords from your commander. Scryfall syntax works too.
+- **Lands** recommends a land count, checks sources for each color, splits basics and suggests nonbasics by price. Spells with a land on the back (MDFCs) count as lands.
 - **Ideas** shows what other players run with your commander, by theme.
 - **Advisor** asks Claude to review the deck.
 - Import and export plain-text lists (Moxfield, Archidekt, Arena and similar).
